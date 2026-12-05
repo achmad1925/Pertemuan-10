@@ -145,3 +145,11 @@ ZeroDivisionError: division by zero
 2026-11-28 10:42:40,557 [WARNING] werkzeug:  * Debugger is active!
 2026-11-28 10:42:40,557 [INFO] werkzeug:  * Debugger PIN: 134-631-545
 2026-11-28 10:43:26,867 [INFO] werkzeug: 127.0.0.1 - - [28/Nov/2026 10:43:26] "[31m[1mPUT /api/v1/auth-val/register/1 HTTP/1.1[0m" 422 -
+2026-11-30 14:49:06,452 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-11-30 14:49:06,452 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-11-30 14:49:06,467 [INFO] werkzeug:  * Restarting with stat
+2026-11-30 14:49:08,171 [WARNING] werkzeug:  * Debugger is active!
+2026-11-30 14:49:08,179 [INFO] werkzeug:  * Debugger PIN: 134-631-545
+2026-11-30 14:49:08,468 [INFO] werkzeug: 127.0.0.1 - - [30/Nov/2026 14:49:08] "GET /api/v1/advanced/products?page=1&per_page=5&search= HTTP/1.1" 200 -
+2026-11-30 14:49:58,570 [INFO] werkzeug: 127.0.0.1 - - [30/Nov/2026 14:49:58] "GET /api/v1/advanced/products?page=1&per_page=5&search= HTTP/1.1" 200 -

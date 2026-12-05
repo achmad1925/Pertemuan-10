@@ -1,4 +1,6 @@
 from flask import Blueprint, request, jsonify
+from flask_jwt_extended import jwt_required
+from app.routes.auth_jwt_routes import role_required
 from sqlalchemy.exc import SQLAlchemyError
 from app.models.category_product_models import db, Category, ProductItem
 
@@ -6,6 +8,7 @@ advanced_bp = Blueprint('advanced_api', __name__, url_prefix='/api/v1/advanced/p
 
 # 1. READ: Paginasi dan Pencarian Dinamis (Filtering)
 @advanced_bp.route('', methods=['GET'])
+@jwt_required()
 def get_paginated_products():
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 5, type=int)
@@ -29,6 +32,8 @@ def get_paginated_products():
     
 # 2. UPDATE: Perbarui Produk (Nama, Harga, Kategori)
 @advanced_bp.route('/<int:product_id>', methods=['PUT'])
+@jwt_required()
+@role_required('admin')
 def update_product(product_id):
     item = db.session.get(ProductItem, product_id)
     if item is None:
@@ -78,6 +83,8 @@ def update_product(product_id):
 
 # 3. DELETE: Hapus Produk Berdasarkan ID
 @advanced_bp.route('/<int:product_id>', methods=['DELETE'])
+@jwt_required()
+@role_required('admin')
 def delete_product(product_id):
     item = db.session.get(ProductItem, product_id)
     if item is None:
@@ -97,6 +104,8 @@ def delete_product(product_id):
 
 # 4. CREATE: Transaksi Atomik Multi-Tabel (Kategori + Produk)
 @advanced_bp.route('/transaction-demo', methods=['POST'])
+@jwt_required()
+@role_required('admin')
 def create_product_with_category_transaction():
     data = request.get_json() if request.is_json else None
     if not data or not data.get("category_name") or not data.get("product_name") or data.get("price") is None:
