@@ -217,7 +217,7 @@ import logging
 from flask import Flask, jsonify
 from flask_cors import CORS
 from app.config import Config
-from app.extensions import jwt, limiter
+from app.extensions import jwt, limiter, swagger
 from app.models.product_model import db
 from app.models.category_product_models import Category, ProductItem
 from app.models.user_model import User
@@ -227,17 +227,21 @@ from app.routes.advanced_routes import advanced_bp
 from app.routes.mongo_log_routes import mongo_bp
 from app.routes.validation_routes import val_bp
 from app.routes.auth_jwt_routes import auth_bp
+from app.routes.swagger_doc_routes import doc_bp
 from app.utils.error_handlers import register_error_handlers
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+    if test_config is not None:
+        app.config.update(test_config)
 
     # 1. Inisialisasi Database, JWT, & Rate Limiter
     db.init_app(app)
     jwt.init_app(app)
     limiter.init_app(app)
+    swagger.init_app(app)
 
     # 2. Konfigurasi Whitelist CORS khusus untuk rute /api/*
     CORS(
@@ -272,7 +276,8 @@ def create_app():
     app.register_blueprint(mongo_bp)
     app.register_blueprint(val_bp)
     app.register_blueprint(auth_bp)
-
+    app.register_blueprint(doc_bp)
+    
     register_error_handlers(app)
 
     with app.app_context():

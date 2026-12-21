@@ -246,3 +246,16 @@ ZeroDivisionError: division by zero
 2026-12-07 15:22:27,113 [INFO] werkzeug:  * Debugger PIN: 134-631-545
 2026-12-07 15:22:39,429 [INFO] werkzeug: 127.0.0.1 - - [07/Dec/2026 15:22:39] "OPTIONS /api/v1/advanced/products?page=1&per_page=5&search= HTTP/1.1" 200 -
 2026-12-07 15:22:39,454 [INFO] werkzeug: 127.0.0.1 - - [07/Dec/2026 15:22:39] "GET /api/v1/advanced/products?page=1&per_page=5&search= HTTP/1.1" 200 -
+2026-12-14 14:16:57,054 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-14 14:16:57,054 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-14 14:16:57,068 [INFO] werkzeug:  * Restarting with stat
+2026-12-14 14:16:57,923 [WARNING] werkzeug:  * Debugger is active!
+2026-12-14 14:16:57,926 [INFO] werkzeug:  * Debugger PIN: 105-740-733
+2026-12-14 14:17:04,807 [INFO] werkzeug: 127.0.0.1 - - [14/Dec/2026 14:17:04] "[31m[1mGET /api/v1/advanced/products?page=1&per_page=9&search= HTTP/1.1[0m" 401 -
+2026-12-14 14:17:07,457 [INFO] werkzeug: 127.0.0.1 - - [14/Dec/2026 14:17:07] "[31m[1mGET /api/v1/advanced/products?page=1&per_page=9&search= HTTP/1.1[0m" 401 -
+2026-12-14 14:17:07,929 [INFO] werkzeug: 127.0.0.1 - - [14/Dec/2026 14:17:07] "[31m[1mGET /api/v1/advanced/products?page=1&per_page=9&search= HTTP/1.1[0m" 401 -
+2026-12-14 14:17:08,218 [INFO] werkzeug: 127.0.0.1 - - [14/Dec/2026 14:17:08] "[31m[1mGET /api/v1/advanced/products?page=1&per_page=9&search= HTTP/1.1[0m" 401 -
+2026-12-14 14:17:08,344 [INFO] werkzeug: 127.0.0.1 - - [14/Dec/2026 14:17:08] "[31m[1mGET /api/v1/advanced/products?page=1&per_page=9&search= HTTP/1.1[0m" 401 -
+2026-12-14 14:17:08,493 [INFO] werkzeug: 127.0.0.1 - - [14/Dec/2026 14:17:08] "[31m[1mGET /api/v1/advanced/products?page=1&per_page=9&search= HTTP/1.1[0m" 401 -
+2026-12-14 14:17:08,610 [INFO] werkzeug: 127.0.0.1 - - [14/Dec/2026 14:17:08] "[31m[1mGET /api/v1/advanced/products?page=1&per_page=9&search= HTTP/1.1[0m" 401 -

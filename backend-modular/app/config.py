@@ -61,3 +61,32 @@ class Config:
     ALLOWED_ORIGINS = [
         origin.strip() for origin in raw_origins.split(',') if origin.strip()
     ]
+
+    # Konfigurasi Flasgger Swagger UI dengan Standar OpenAPI 3.0.2 (Pertemuan 13)
+    SWAGGER = {
+        "title": "STIKOM Backend Modular REST API",
+        "uiversion": 3,
+        "openapi": "3.0.2",
+        "specs_route": "/apidocs/",
+        "info": {
+            "title": "STIKOM Backend Modular REST API",
+            "version": "1.0.0",
+            "description": (
+                "Dokumentasi interaktif OpenAPI 3.0 untuk integrasi MySQL, NoSQL "
+                "MongoDB, Marshmallow, dan JWT RBAC."
+            )
+        },
+        "components": {
+            "securitySchemes": {
+                "BearerAuth": {
+                    "type": "http",
+                    "scheme": "bearer",
+                    "bearerFormat": "JWT",
+                    "description": (
+                        "Masukkan token JWT dari endpoint /api/v1/auth/login (cukup "
+                        "tempel token tanpa kata 'Bearer')."
+                    )
+                }
+            }
+        }
+    }
