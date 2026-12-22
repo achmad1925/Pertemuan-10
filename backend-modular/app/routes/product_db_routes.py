@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 from app.routes.auth_jwt_routes import role_required
 from app.models.product_model import Product, db
+from flasgger import swag_from
 
 product_db_bp = Blueprint("product_db", __name__, url_prefix="/api/v1/db/products")
 
@@ -10,6 +11,27 @@ product_db_bp = Blueprint("product_db", __name__, url_prefix="/api/v1/db/product
 @product_db_bp.route("", methods=["GET"])
 @jwt_required()
 @role_required("user", "admin")
+@swag_from({
+    'tags': ['MySQL Products'],
+    'summary': 'Mengambil seluruh produk dari MySQL',
+    'security': [{'BearerAuth': []}],
+    'responses': {
+        200: {
+            'description': 'Daftar produk berhasil diambil',
+            'content': {'application/json': {'schema': {'type': 'object', 'properties': {
+                'status': {'type': 'string', 'example': 'success'},
+                'data': {'type': 'array', 'items': {'type': 'object', 'properties': {
+                    'id': {'type': 'integer', 'example': 1},
+                    'name': {'type': 'string', 'example': 'Kursi Gaming Ergonomis'},
+                    'price': {'type': 'number', 'example': 1250000},
+                    'stock': {'type': 'integer', 'example': 10}
+                }}}
+            }}}}
+        },
+        401: {'description': 'Token JWT diperlukan'},
+        403: {'description': 'Role tidak diizinkan'}
+    }
+})
 def get_all_products():
     items = Product.query.all()
 
@@ -23,6 +45,29 @@ def get_all_products():
 @product_db_bp.route("/<int:product_id>", methods=["GET"])
 @jwt_required()
 @role_required("user", "admin")
+@swag_from({
+    'tags': ['MySQL Products'],
+    'summary': 'Mengambil detail produk berdasarkan ID',
+    'security': [{'BearerAuth': []}],
+    'parameters': [{
+        'name': 'product_id', 'in': 'path', 'required': True,
+        'schema': {'type': 'integer'}, 'description': 'ID produk'
+    }],
+    'responses': {
+        200: {'description': 'Produk ditemukan',
+              'content': {'application/json': {'schema': {'type': 'object', 'properties': {
+                  'status': {'type': 'string', 'example': 'success'},
+                  'data': {'type': 'object', 'properties': {
+                      'id': {'type': 'integer', 'example': 1},
+                      'name': {'type': 'string', 'example': 'Kursi Gaming Ergonomis'},
+                      'price': {'type': 'number', 'example': 1250000},
+                      'stock': {'type': 'integer', 'example': 10}
+                  }}}}}}},
+        401: {'description': 'Token JWT diperlukan'},
+        403: {'description': 'Role tidak diizinkan'},
+        404: {'description': 'Produk tidak ditemukan'}
+    }
+})
 def get_product_by_id(product_id):
     item = db.session.get(Product, product_id)
 
@@ -36,6 +81,29 @@ def get_product_by_id(product_id):
 @product_db_bp.route("", methods=["POST"])
 @jwt_required()
 @role_required("admin")
+@swag_from({
+    'tags': ['MySQL Products'],
+    'summary': 'Menambahkan produk baru (Khusus Admin)',
+    'security': [{'BearerAuth': []}],
+    'requestBody': {
+        'required': True,
+        'content': {'application/json': {'schema': {
+            'type': 'object',
+            'required': ['name', 'price'],
+            'properties': {
+                'name': {'type': 'string', 'example': 'SSD NVMe 1TB'},
+                'price': {'type': 'number', 'example': 1350000},
+                'stock': {'type': 'integer', 'default': 0, 'example': 25}
+            }
+        }}}
+    },
+    'responses': {
+        201: {'description': 'Produk berhasil disimpan ke database'},
+        400: {'description': 'Payload tidak valid (nama/harga/stok)'},
+        401: {'description': 'Token JWT diperlukan'},
+        403: {'description': 'Akses ditolak: bukan role admin'}
+    }
+})
 def create_product():
     data = request.get_json(silent=True)
 
@@ -95,6 +163,33 @@ def create_product():
 @product_db_bp.route("/<int:product_id>", methods=["PUT"])
 @jwt_required()
 @role_required("admin")
+@swag_from({
+    'tags': ['MySQL Products'],
+    'summary': 'Memperbarui produk berdasarkan ID (Khusus Admin)',
+    'security': [{'BearerAuth': []}],
+    'parameters': [{
+        'name': 'product_id', 'in': 'path', 'required': True,
+        'schema': {'type': 'integer'}, 'description': 'ID produk'
+    }],
+    'requestBody': {
+        'required': True,
+        'content': {'application/json': {'schema': {
+            'type': 'object',
+            'properties': {
+                'name': {'type': 'string', 'example': 'Kursi Gaming Pro'},
+                'price': {'type': 'number', 'example': 1450000},
+                'stock': {'type': 'integer', 'example': 8}
+            }
+        }}}
+    },
+    'responses': {
+        200: {'description': 'Produk berhasil diperbarui'},
+        400: {'description': 'Payload tidak valid'},
+        401: {'description': 'Token JWT diperlukan'},
+        403: {'description': 'Akses ditolak: bukan role admin'},
+        404: {'description': 'Produk tidak ditemukan'}
+    }
+})
 def update_product(product_id):
     item = db.session.get(Product, product_id)
 
@@ -184,6 +279,21 @@ def update_product(product_id):
 @product_db_bp.route("/<int:product_id>", methods=["DELETE"])
 @jwt_required()
 @role_required("admin")
+@swag_from({
+    'tags': ['MySQL Products'],
+    'summary': 'Menghapus produk berdasarkan ID (Khusus Admin)',
+    'security': [{'BearerAuth': []}],
+    'parameters': [{
+        'name': 'product_id', 'in': 'path', 'required': True,
+        'schema': {'type': 'integer'}, 'description': 'ID produk'
+    }],
+    'responses': {
+        200: {'description': 'Produk berhasil dihapus'},
+        401: {'description': 'Token JWT diperlukan'},
+        403: {'description': 'Akses ditolak: bukan role admin'},
+        404: {'description': 'Produk tidak ditemukan'}
+    }
+})
 def delete_product(product_id):
     item = db.session.get(Product, product_id)
 

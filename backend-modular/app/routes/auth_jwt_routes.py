@@ -125,6 +125,7 @@ from functools import wraps
 from app.models.user_model import db, User
 from app.schemas.user_schema import UserRegisterSchema, UserLoginSchema
 from app.utils.audit_logger import log_auth_activity
+from flasgger import swag_from
 
 auth_bp = Blueprint('auth_jwt', __name__, url_prefix='/api/v1/auth')
 register_schema = UserRegisterSchema()
@@ -149,6 +150,46 @@ def role_required(*allowed_roles):
 
 
 @auth_bp.route('/register', methods=['POST'])
+@swag_from({
+    'tags': ['Authentication'],
+    'summary': 'Mendaftarkan akun baru (Register)',
+    'description': 'Membuat akun baru di MySQL. Password di-hash, role hanya "user" atau "admin".',
+    'requestBody': {
+        'required': True,
+        'content': {
+            'application/json': {
+                'schema': {
+                    'type': 'object',
+                    'required': ['username', 'email', 'password'],
+                    'properties': {
+                        'username': {'type': 'string', 'minLength': 4, 'maxLength': 30, 'example': 'dimas_admin'},
+                        'email': {'type': 'string', 'format': 'email', 'example': 'dimas@stikom.ac.id'},
+                        'password': {'type': 'string', 'format': 'password', 'minLength': 8, 'example': 'rahasia123'},
+                        'role': {'type': 'string', 'enum': ['user', 'admin'], 'default': 'user', 'example': 'admin'}
+                    }
+                }
+            }
+        }
+    },
+    'responses': {
+        201: {
+            'description': 'Registrasi akun berhasil',
+            'content': {'application/json': {'schema': {'type': 'object', 'properties': {
+                'status': {'type': 'string', 'example': 'success'},
+                'message': {'type': 'string', 'example': 'Registrasi akun berhasil'},
+                'data': {'type': 'object', 'properties': {
+                    'id': {'type': 'integer', 'example': 1},
+                    'username': {'type': 'string', 'example': 'dimas_admin'},
+                    'email': {'type': 'string', 'example': 'dimas@stikom.ac.id'},
+                    'role': {'type': 'string', 'example': 'admin'}
+                }}
+            }}}}
+        },
+        400: {'description': 'Request body bukan JSON'},
+        409: {'description': 'Username atau email sudah terdaftar'},
+        422: {'description': 'Validasi Marshmallow gagal'}
+    }
+})
 def register():
     raw_data = request.get_json(silent=True)
     if not raw_data:
@@ -182,6 +223,42 @@ def register():
 
 @auth_bp.route('/login', methods=['POST'])
 @limiter.limit("5 per minute") # Maksimal 5 kali percobaan login per menit per alamat IP
+@swag_from({
+    'tags': ['Authentication'],
+    'summary': 'Login & penerbitan JWT Bearer Token',
+    'description': 'Isi salah satu: email ATAU username, plus password. Batas 5 percobaan/menit (429).',
+    'requestBody': {
+        'required': True,
+        'content': {
+            'application/json': {
+                'schema': {
+                    'type': 'object',
+                    'required': ['password'],
+                    'properties': {
+                        'email': {'type': 'string', 'format': 'email', 'example': 'dimas@stikom.ac.id'},
+                        'username': {'type': 'string', 'example': 'dimas_admin'},
+                        'password': {'type': 'string', 'format': 'password', 'example': 'rahasia123'}
+                    }
+                }
+            }
+        }
+    },
+    'responses': {
+        200: {
+            'description': 'Login berhasil, token diterbitkan',
+            'content': {'application/json': {'schema': {'type': 'object', 'properties': {
+                'status': {'type': 'string', 'example': 'success'},
+                'access_token': {'type': 'string', 'example': 'eyJhbGciOiJIUzI1NiIs...'},
+                'token_type': {'type': 'string', 'example': 'Bearer'},
+                'user': {'type': 'object'}
+            }}}}
+        },
+        400: {'description': 'Request body bukan JSON'},
+        401: {'description': 'Email/username atau password salah'},
+        422: {'description': 'Validasi login gagal'},
+        429: {'description': 'Terlalu banyak percobaan login'}
+    }
+})
 def login():
     raw_data = request.get_json(silent=True)
     if not raw_data:
@@ -238,6 +315,28 @@ def login():
 @auth_bp.route('/profile', methods=['GET'])
 @jwt_required()
 @role_required('user', 'admin')
+@swag_from({
+    'tags': ['Authentication'],
+    'summary': 'Mengambil profil pengguna terautentikasi',
+    'description': 'Endpoint contoh berproteksi JWT — gunakan tombol Authorize untuk menguji.',
+    'security': [{'BearerAuth': []}],
+    'responses': {
+        200: {
+            'description': 'Profil pengguna berhasil diambil',
+            'content': {'application/json': {'schema': {'type': 'object', 'properties': {
+                'status': {'type': 'string', 'example': 'success'},
+                'data': {'type': 'object', 'properties': {
+                    'user_id': {'type': 'string', 'example': '1'},
+                    'username': {'type': 'string', 'example': 'dimas_admin'},
+                    'email': {'type': 'string', 'example': 'dimas@stikom.ac.id'},
+                    'role': {'type': 'string', 'example': 'admin'}
+                }}
+            }}}}
+        },
+        401: {'description': 'Token JWT tidak dikirim, tidak valid, atau kedaluwarsa'},
+        403: {'description': 'Role tidak diizinkan'}
+    }
+})
 def user_profile():
     user_id = get_jwt_identity()
     claims = get_jwt()

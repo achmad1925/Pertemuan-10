@@ -1,9 +1,9 @@
 from flask import Blueprint, request, jsonify
-
 from flask_jwt_extended import jwt_required
 from app.routes.auth_jwt_routes import role_required
 from sqlalchemy.exc import SQLAlchemyError
 from app.models.category_product_models import db, Category, ProductItem
+from flasgger import swag_from
 
 advanced_bp = Blueprint(
     "advanced_api", __name__, url_prefix="/api/v1/advanced/products"
@@ -13,6 +13,40 @@ advanced_bp = Blueprint(
 # 1. READ: Paginasi dan Pencarian Dinamis (Filtering)
 @advanced_bp.route("", methods=["GET"])
 @jwt_required()
+@swag_from({
+    'tags': ['Pagination & Search'],
+    'summary': 'Mengambil produk dengan paginasi & pencarian',
+    'description': 'Filter `search` mencocokkan nama produk (case-insensitive, LIKE %...%).',
+    'security': [{'BearerAuth': []}],
+    'parameters': [
+        {'name': 'page', 'in': 'query', 'required': False,
+         'schema': {'type': 'integer', 'default': 1}, 'description': 'Nomor halaman'},
+        {'name': 'per_page', 'in': 'query', 'required': False,
+         'schema': {'type': 'integer', 'default': 5}, 'description': 'Jumlah data per halaman'},
+        {'name': 'search', 'in': 'query', 'required': False,
+         'schema': {'type': 'string'}, 'description': 'Kata kunci pencarian nama produk'}
+    ],
+    'responses': {
+        200: {
+            'description': 'Data halaman berhasil diambil',
+            'content': {'application/json': {'schema': {'type': 'object', 'properties': {
+                'status': {'type': 'string', 'example': 'success'},
+                'data': {'type': 'array', 'items': {'type': 'object', 'properties': {
+                    'id': {'type': 'integer', 'example': 1},
+                    'name': {'type': 'string', 'example': 'Monitor 27 Inch'},
+                    'price': {'type': 'number', 'example': 4500000}
+                }}},
+                'pagination': {'type': 'object', 'properties': {
+                    'current_page': {'type': 'integer', 'example': 1},
+                    'per_page': {'type': 'integer', 'example': 5},
+                    'total_pages': {'type': 'integer', 'example': 3},
+                    'total_items': {'type': 'integer', 'example': 12}
+                }}
+            }}}}
+        },
+        401: {'description': 'Token JWT diperlukan'}
+    }
+})
 def get_paginated_products():
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 5, type=int)
